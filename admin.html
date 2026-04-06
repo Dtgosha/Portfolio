@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOSHA | Admin Panel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="./css/style.css">
+    <style>
+        body { padding: var(--space-md); }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(245, 240, 232, 0.2);
+            padding-bottom: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+        .admin-section {
+            background-color: #0d0d0d;
+            border: 1px solid rgba(245, 240, 232, 0.1);
+            padding: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+        .admin-section h3 {
+            color: var(--clr-green);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            background: #111;
+            border: 1px solid rgba(245, 240, 232, 0.2);
+            color: var(--clr-offwhite);
+            font-family: var(--font-body);
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--clr-green);
+            outline: none;
+        }
+        
+        .list-container {
+            margin-top: 1rem;
+            border-top: 1px solid rgba(245, 240, 232, 0.1);
+            padding-top: 1rem;
+        }
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1a1a1a;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn-small {
+            padding: 0.4rem 1rem;
+            font-size: 1rem;
+        }
+
+        #admin-app { display: none; }
+    </style>
+</head>
+<body>
+    <div id="auth-app" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh;">
+        <h2 style="margin-bottom:2rem;">Admin <span class="accent-serif">Login</span></h2>
+        <div class="form-group" style="width:300px;">
+            <input type="email" id="auth-email" placeholder="Email" value="admin@gosha.com">
+        </div>
+        <div class="form-group" style="width:300px;">
+            <input type="password" id="auth-pass" placeholder="Password">
+        </div>
+        <button class="btn btn-primary" id="auth-btn">Login Securely</button>
+        <p id="auth-error" style="color:red; margin-top:1rem;"></p>
+    </div>
+
+    <div id="admin-app">
+        <div class="admin-header">
+            <h2>Admin <span class="accent-serif">Panel</span></h2>
+            <div style="display: flex; gap: 1rem;">
+                <button id="save-all-btn" class="btn btn-primary" style="font-size: 1.2rem; padding: 0.5rem 1.5rem;">Save All Changes</button>
+                <a href="index.html" class="btn btn-outline" style="font-size: 1.2rem; padding: 0.5rem 1.5rem;">Exit</a>
+            </div>
+        </div>
+
+        <div class="container container-sm" style="margin:0;">
+            <!-- Currently Pursuing Settings -->
+            <div class="admin-section" id="pursuing-section">
+                <h3>Currently Pursuing</h3>
+                <div class="form-group">
+                    <label>Status (Check to display)</label>
+                    <input type="checkbox" id="pursuing-active" style="width:auto;">
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="pursuing-title" placeholder="e.g. Object Detection Pipeline">
+                </div>
+            </div>
+
+            <!-- Projects Manager -->
+            <div class="admin-section" id="projects-section">
+                <h3>Projects</h3>
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" id="proj-title">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="proj-desc" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Link</label>
+                    <input type="text" id="proj-link" placeholder="#">
+                </div>
+                <button class="btn btn-outline btn-small" id="add-proj-btn">Add Project</button>
+                <div class="list-container" id="projects-list"></div>
+            </div>
+
+            <!-- Gallery Manager -->
+            <div class="admin-section" id="gallery-section">
+                <h3>Gallery</h3>
+                <p style="font-size:0.8rem;opacity:0.6;margin-bottom:1rem;">Add Image URL or Video URL (direct link to .mp4).</p>
+                <div class="form-group">
+                    <label>Media Type</label>
+                    <select id="gal-type">
+                        <option value="image">Image</option>
+                        <option value="video">Video</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Source URL</label>
+                    <input type="text" id="gal-src" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Caption / Alt Text</label>
+                    <input type="text" id="gal-cap">
+                </div>
+                <button class="btn btn-outline btn-small" id="add-gal-btn">Add Media</button>
+                <div class="list-container" id="gallery-list"></div>
+            </div>
+
+            <!-- Blog Manager -->
+            <div class="admin-section" id="blog-section">
+                <h3>Reflections / Blog</h3>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="blog-title">
+                </div>
+                <div class="form-group">
+                    <label>Date / Subtitle</label>
+                    <input type="text" id="blog-date" placeholder="Mar 2026">
+                </div>
+                <div class="form-group">
+                    <label>Summary</label>
+                    <textarea id="blog-summary" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Link</label>
+                    <input type="text" id="blog-link" placeholder="#">
+                </div>
+                <button class="btn btn-outline btn-small" id="add-blog-btn">Add Entry</button>
+                <div class="list-container" id="blog-list"></div>
+            </div>
+
+            <!-- Testimonials Manager -->
+            <div class="admin-section" id="comments-section">
+                <h3>Testimonials</h3>
+                <div class="form-group">
+                    <label>Quote</label>
+                    <textarea id="test-quote" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input type="text" id="test-author">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <input type="text" id="test-role">
+                </div>
+                <button class="btn btn-outline btn-small" id="add-test-btn">Add Testimonial</button>
+                <div class="list-container" id="testimonials-list"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Social Contact Links</h3>
+                <div class="form-group">
+                    <label>LinkedIn URL</label>
+                    <input type="text" id="soc-linkedin">
+                </div>
+                <div class="form-group">
+                    <label>Meta URL</label>
+                    <input type="text" id="soc-meta">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="./js/data.js"></script>
+    <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
